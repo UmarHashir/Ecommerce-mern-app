@@ -7,6 +7,7 @@ import Pagination from "../components/product/Pagination";
 import { useSearchParams } from "react-router-dom";
 import ErrorState from "../components/common/ErrorState";
 import { getCategories } from "../services/categoryService";
+import { FaFilter, FaTimes } from "react-icons/fa";
 const Shop = () => {
   // Filters
   const [searchParams] = useSearchParams();
@@ -14,6 +15,8 @@ const [categories, setCategories] = useState([]);
 const [keyword, setKeyword] = useState(
   searchParams.get("keyword") || ""
 );
+const [showFilters, setShowFilters] =
+  useState(false);
   const [category, setCategory] = useState("");
   const [brand, setBrand] = useState("");
   const [page, setPage] = useState(1);
@@ -40,6 +43,8 @@ const [totalProducts, setTotalProducts] =
 
   const [debouncedKeyword, setDebouncedKeyword] =
   useState("");
+  const [appliedMinPrice, setAppliedMinPrice] = useState("");
+const [appliedMaxPrice, setAppliedMaxPrice] = useState("");
 
   useEffect(() => {
   const timer = setTimeout(() => {
@@ -85,8 +90,8 @@ useEffect(() => {
       brand,
       page,
       sort,
-      minPrice,
-      maxPrice,
+      minPrice: appliedMinPrice,
+      maxPrice: appliedMaxPrice,
     });
 
 
@@ -104,7 +109,7 @@ useEffect(() => {
   }
 };
   // Load products when page opens or filters change
-  useEffect(() => {
+ useEffect(() => {
   fetchProducts();
 }, [
   debouncedKeyword,
@@ -112,10 +117,26 @@ useEffect(() => {
   brand,
   page,
   sort,
-  minPrice,
-  maxPrice,
+  appliedMinPrice,
+  appliedMaxPrice,
 ]);
 
+const applyFilters = () => {
+  setAppliedMinPrice(minPrice);
+  setAppliedMaxPrice(maxPrice);
+  setPage(1);
+};
+const resetFilters = () => {
+  setCategory("");
+  setBrand("");
+  setMinPrice("");
+  setMaxPrice("");
+
+  setAppliedMinPrice("");
+  setAppliedMaxPrice("");
+
+  setPage(1);
+};
   return (
 
 <div className="max-w-7xl mx-auto px-6 py-10">
@@ -135,7 +156,7 @@ useEffect(() => {
 
 <div className="grid lg:grid-cols-12 gap-8">
 
-<div className="lg:col-span-3 sticky top-24 h-fit">
+<div className="hidden lg:block lg:col-span-3 sticky top-24 h-fit">
 
 <ProductFilters
 
@@ -183,6 +204,20 @@ categories={categories}
 <>
   <div className="flex flex-col lg:flex-row lg:items-center gap-5 mb-8">
 
+<div className="lg:hidden">
+
+  <button
+    onClick={() =>
+      setShowFilters(true)
+    }
+    className="flex items-center gap-2 bg-blue-600 text-white px-5 py-3 rounded-xl"
+  >
+    <FaFilter />
+    Filters
+  </button>
+
+</div>
+
   {/* Products */}
   <div className="shrink-0">
     <h2 className="text-2xl font-bold">
@@ -221,6 +256,85 @@ categories={categories}
   </div>
 
 </div>
+
+{showFilters && (
+  <>
+
+    {/* Overlay */}
+
+    <div
+      className="fixed inset-0 bg-black/40 z-40"
+      onClick={() =>
+        setShowFilters(false)
+      }
+    />
+
+    {/* Sidebar */}
+
+    <div className="fixed top-0 left-0 h-full w-80 max-w-[90%] bg-white shadow-2xl z-50 overflow-y-auto">
+
+      <div className="flex justify-between items-center p-5 border-b">
+
+        <h2 className="text-xl font-bold">
+          Filters
+        </h2>
+
+        <button
+          onClick={() =>
+            setShowFilters(false)
+          }
+        >
+          <FaTimes className="text-2xl" />
+        </button>
+
+      </div>
+
+      <div className="p-5">
+
+        <ProductFilters
+          category={category}
+          setCategory={setCategory}
+
+          brand={brand}
+          setBrand={setBrand}
+
+          minPrice={minPrice}
+          setMinPrice={setMinPrice}
+
+          maxPrice={maxPrice}
+          setMaxPrice={setMaxPrice}
+
+          setPage={setPage}
+
+          categories={categories}
+          applyFilters={applyFilters}
+  resetFilters={resetFilters}
+        />
+
+        <button
+          onClick={() => {
+            applyFilters();
+            setShowFilters(false);
+            
+          }}
+          className="mt-6 w-full bg-blue-600 text-white py-3 rounded-xl"
+        >
+          Apply Filters
+        </button>
+
+        <button
+  onClick={resetFilters}
+  className="w-full mt-3 border border-gray-300 py-3 rounded-xl"
+>
+  Reset Filters
+</button>
+
+      </div>
+
+    </div>
+
+  </>
+)}
 
   <ProductGrid
     products={products}

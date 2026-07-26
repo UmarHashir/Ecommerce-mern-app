@@ -11,6 +11,8 @@ const ProductFilters = ({
   setMaxPrice,
   setPage,
   categories = [],
+  applyFilters,
+  resetFilters,
 }) => {
   const activeFilters = [
     category,
