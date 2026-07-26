@@ -64,11 +64,11 @@ const { removeCoupon } = useCoupon();
         "shippingInfo"
       );
 
-      toast.success(
-        "Payment Successful!"
-      );
+      toast.success("Payment Successful!");
 
-      navigate("/order-success");
+setTimeout(() => {
+  navigate("/order-success");
+}, 1200);
     }
   } catch (error) {
     toast.error(
@@ -82,25 +82,103 @@ const { removeCoupon } = useCoupon();
 
   return (
     <form
-      onSubmit={submitHandler}
-      className="max-w-xl mx-auto bg-white shadow rounded-xl p-8"
-    >
-      <h2 className="text-2xl font-bold mb-6">
-        Card Details
-      </h2>
+  onSubmit={submitHandler}
+  className="space-y-8"
+>
+      <div>
 
-      <div className="border rounded-lg p-4 mb-6">
-        <CardElement />
+  <h2 className="text-3xl font-bold">
+    Payment Details
+  </h2>
+
+  <p className="text-gray-500 mt-2">
+    Enter your debit or credit card information.
+  </p>
+
+</div>
+
+      <div className="rounded-2xl border-2 border-gray-200 p-5 transition hover:border-blue-500">
+        <CardElement
+  options={{
+    style: {
+      base: {
+        fontSize: "18px",
+        color: "#1f2937",
+        fontFamily: "Inter, sans-serif",
+        "::placeholder": {
+          color: "#9ca3af",
+        },
+      },
+      invalid: {
+        color: "#ef4444",
+      },
+    },
+  }}
+/>
       </div>
+      <div className="rounded-xl bg-blue-50 p-4 text-blue-700">
+
+🔒 Your card information is encrypted and securely processed by Stripe.
+
+</div>
 
       <button
         disabled={loading}
-        className="w-full bg-blue-600 text-white py-3 rounded-lg"
+        className={`w-full py-4 rounded-xl text-lg font-bold transition ${
+loading
+? "bg-gray-400 cursor-not-allowed"
+: "bg-blue-600 hover:bg-blue-700 text-white"
+}`}
       >
         {loading
-          ? "Processing..."
-          : "Pay Now"}
+  ? "Processing Secure Payment..."
+  : "Complete Payment"}
       </button>
+      <div className="grid grid-cols-2 gap-4 mt-6">
+
+  <div className="rounded-xl border p-4 text-center">
+
+    🔒
+
+    <p className="font-semibold mt-2">
+      SSL Protected
+    </p>
+
+  </div>
+
+  <div className="rounded-xl border p-4 text-center">
+
+    💳
+
+    <p className="font-semibold mt-2">
+      Stripe Secure
+    </p>
+
+  </div>
+
+</div>
+<div className="mt-6 rounded-xl bg-gray-50 p-5">
+
+<h3 className="font-semibold mb-2">
+
+Before you pay
+
+</h3>
+
+<ul className="text-gray-600 text-sm space-y-2">
+
+<li>• Double-check your shipping address.</li>
+
+<li>• Ensure your card has sufficient balance.</li>
+
+<li>• Do not refresh the page while payment is processing.</li>
+
+</ul>
+
+</div>
+    
+
+      
     </form>
   );
 };

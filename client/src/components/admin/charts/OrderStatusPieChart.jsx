@@ -8,53 +8,96 @@ import {
 } from "recharts";
 
 const COLORS = [
-  "#eab308",
-  "#3b82f6",
-  "#22c55e",
-  "#ef4444",
+  "#f59e0b", // Processing
+  "#3b82f6", // Shipped
+  "#22c55e", // Delivered
+  "#ef4444", // Cancelled
 ];
 
-const OrderStatusPieChart = ({
-  data,
+const OrderStatusPieChart = ({ data = [] }) => {
+  const totalOrders = data.reduce(
+    (sum, item) => sum + item.value,
+    0
+  );
 
-  
-}) => {
-    const chartData = data || [];
   return (
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 p-6">
 
-      <h2 className="text-xl font-semibold mb-6">
-        Order Status
-      </h2>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
 
-      <ResponsiveContainer
-        width="100%"
-        height={350}
-      >
-        <PieChart>
+        <div>
+          <h2 className="text-xl font-bold text-gray-800">
+            Order Status
+          </h2>
 
-          <Pie
-  data={chartData}
-  dataKey="value"
-  nameKey="name"
-  outerRadius={120}
-  label
->
-  {chartData.map((_, index) => (
-    <Cell
-      key={index}
-      fill={COLORS[index % COLORS.length]}
-    />
-  ))}
-</Pie>
+          <p className="text-sm text-gray-500 mt-1">
+            Distribution of all customer orders
+          </p>
+        </div>
 
-          <Tooltip />
+        <div className="bg-blue-50 text-blue-700 px-4 py-2 rounded-xl">
+          <p className="text-xs uppercase font-medium">
+            Total
+          </p>
 
-          <Legend />
+          <p className="text-lg font-bold">
+            {totalOrders}
+          </p>
+        </div>
 
-        </PieChart>
+      </div>
 
-      </ResponsiveContainer>
+      {data.length === 0 ? (
+        <div className="h-[350px] flex items-center justify-center text-gray-400">
+          No order data available
+        </div>
+      ) : (
+        <ResponsiveContainer
+          width="100%"
+          height={350}
+        >
+          <PieChart>
+
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="name"
+              innerRadius={65}
+              outerRadius={110}
+              paddingAngle={4}
+              label={({ percent }) =>
+                `${(percent * 100).toFixed(0)}%`
+              }
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={index}
+                  fill={
+                    COLORS[index % COLORS.length]
+                  }
+                />
+              ))}
+            </Pie>
+
+            <Tooltip
+              formatter={(value) => [
+                `${value} Orders`,
+                "Count",
+              ]}
+            />
+
+            <Legend
+              verticalAlign="bottom"
+              iconType="circle"
+              wrapperStyle={{
+                paddingTop: 20,
+              }}
+            />
+
+          </PieChart>
+        </ResponsiveContainer>
+      )}
 
     </div>
   );

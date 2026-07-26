@@ -57,30 +57,27 @@ filterPrice() {
 }
 
 sort() {
+  const allowedSorts = {
+    newest: "-createdAt",
+    oldest: "createdAt",
 
-//   const sortBy =
-//     this.queryString.sort || "-createdAt";
+    // Match Shop.jsx values
+    priceLow: "price",
+    priceHigh: "-price",
+    name: "name",
 
-//   this.query = this.query.sort(sortBy);
+    // Optional future sorting
+    rating: "-rating",
+    sold: "-sold",
+  };
 
-//   return this;
+  const sortBy =
+    allowedSorts[this.queryString.sort] ||
+    "-createdAt";
 
-const allowedSorts = {
-  newest: "-createdAt",
-  oldest: "createdAt",
-  priceAsc: "price",
-  priceDesc: "-price",
-  rating: "-rating",
-  sold: "-sold",
-};
+  this.query = this.query.sort(sortBy);
 
-const sortBy =
-  allowedSorts[this.queryString.sort] || "-createdAt";
-
-this.query = this.query.sort(sortBy);
-
-return this;
-
+  return this;
 }
 
 paginate(resultPerPage) {

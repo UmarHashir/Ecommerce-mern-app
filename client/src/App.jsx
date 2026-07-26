@@ -31,6 +31,10 @@ import Payment from "./pages/Payment";
 import Unauthorized from "./pages/Unauthorized";
 import ServerError from "./pages/ServerError";
 import AdminRoute from "./routes/AdminRoute";
+import EditProfile from "./pages/EditProfile";
+import AdminCategories from "./pages/admin/AdminCategories";
+import AddCategory from "./pages/admin/AddCategory";
+import EditCategory from "./pages/admin/EditCategory";
 function App() {
 
   return (
@@ -91,11 +95,41 @@ function App() {
 />
 
 <Route
+  path="/profile/edit"
+  element={<EditProfile />}
+/>
+
+<Route
   path="/admin/products/new"
   element={
     <AdminRoute>
       <AddProduct />
     </AdminRoute>
+  }
+/>
+
+<Route path="/admin/categories" element={
+  <AdminRoute>
+  <AdminCategories />
+  </AdminRoute>
+  } />
+
+<Route
+  path="/admin/categories/new"
+  
+  element={
+  <AdminRoute>
+  <AddCategory />
+  </AdminRoute>
+}
+/>
+
+<Route
+  path="/admin/categories/:id/edit"
+  element={
+  <AdminRoute>
+  <EditCategory />
+  </AdminRoute>
   }
 />
 

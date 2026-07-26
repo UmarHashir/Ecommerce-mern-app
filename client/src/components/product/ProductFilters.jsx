@@ -1,18 +1,23 @@
+import { FaFilter, FaTimesCircle } from "react-icons/fa";
+
 const ProductFilters = ({
   category,
   setCategory,
-
   brand,
   setBrand,
-
   minPrice,
   setMinPrice,
-
   maxPrice,
   setMaxPrice,
-
   setPage,
+  categories = [],
 }) => {
+  const activeFilters = [
+    category,
+    brand,
+    minPrice,
+    maxPrice,
+  ].filter(Boolean).length;
 
   const clearFilters = () => {
     setCategory("");
@@ -22,18 +27,63 @@ const ProductFilters = ({
     setPage(1);
   };
 
-  return (
-    <div className="bg-white rounded-lg shadow p-5">
+  const inputStyle =
+    "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm shadow-sm outline-none transition-all duration-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
 
-      <h2 className="text-xl font-semibold mb-5">
-        Filters
-      </h2>
+  return (
+    <div className="bg-white rounded-3xl border border-gray-200 shadow-lg p-6">
+
+      {/* Header */}
+
+      <div className="flex items-center justify-between mb-7">
+
+        <div className="flex items-center gap-3">
+
+          <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg">
+            <FaFilter />
+          </div>
+
+          <div>
+
+            <h2 className="text-2xl font-bold">
+              Filters
+            </h2>
+
+            <p className="text-sm text-gray-500">
+              Refine your shopping experience
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* Active Filters */}
+
+      {activeFilters > 0 && (
+        <div className="mb-6 flex items-center justify-between rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
+
+          <span className="text-sm font-medium text-blue-700">
+            {activeFilters} Filter
+            {activeFilters > 1 ? "s" : ""} Applied
+          </span>
+
+          <button
+            onClick={clearFilters}
+            className="text-red-600 hover:text-red-700 transition"
+          >
+            <FaTimesCircle size={20} />
+          </button>
+
+        </div>
+      )}
 
       {/* Category */}
 
-      <div className="mb-5">
+      <div className="mb-6">
 
-        <label className="block mb-2 font-medium">
+        <label className="block mb-2 text-sm font-semibold text-gray-700">
           Category
         </label>
 
@@ -43,28 +93,26 @@ const ProductFilters = ({
             setCategory(e.target.value);
             setPage(1);
           }}
-          className="w-full border rounded-lg p-2"
+          className={inputStyle}
         >
-
           <option value="">
             All Categories
           </option>
 
-          <option value="Electronics">
-            Electronics
-          </option>
-
-          <option value="Fashion">
-            Fashion
-          </option>
-
-          <option value="Shoes">
-            Shoes
-          </option>
-
-          <option value="Accessories">
-            Accessories
-          </option>
+          {categories.length > 0 ? (
+            categories.map((cat) => (
+              <option
+                key={cat._id}
+                value={cat._id}
+              >
+                {cat.name}
+              </option>
+            ))
+          ) : (
+            <option disabled>
+              No Categories
+            </option>
+          )}
 
         </select>
 
@@ -72,9 +120,9 @@ const ProductFilters = ({
 
       {/* Brand */}
 
-      <div className="mb-5">
+      <div className="mb-6">
 
-        <label className="block mb-2 font-medium">
+        <label className="block mb-2 text-sm font-semibold text-gray-700">
           Brand
         </label>
 
@@ -84,9 +132,8 @@ const ProductFilters = ({
             setBrand(e.target.value);
             setPage(1);
           }}
-          className="w-full border rounded-lg p-2"
+          className={inputStyle}
         >
-
           <option value="">
             All Brands
           </option>
@@ -111,51 +158,52 @@ const ProductFilters = ({
 
       </div>
 
-      {/* Min Price */}
+      {/* Price Range */}
 
-      <div className="mb-5">
+      <div className="mb-6">
 
-        <label className="block mb-2 font-medium">
-          Minimum Price
+        <label className="block mb-3 text-sm font-semibold text-gray-700">
+          Price Range
         </label>
 
-        <input
-          type="number"
-          value={minPrice}
-          onChange={(e) => {
-            setMinPrice(e.target.value);
-            setPage(1);
-          }}
-          className="w-full border rounded-lg p-2"
-          placeholder="0"
-        />
+        <div className="space-y-3">
+
+          <input
+            type="number"
+            placeholder="Minimum Price"
+            value={minPrice}
+            onChange={(e) => {
+              setMinPrice(e.target.value);
+              setPage(1);
+            }}
+            className={inputStyle}
+          />
+
+          <input
+            type="number"
+            placeholder="Maximum Price"
+            value={maxPrice}
+            onChange={(e) => {
+              setMaxPrice(e.target.value);
+              setPage(1);
+            }}
+            className={inputStyle}
+          />
+
+        </div>
 
       </div>
 
-      {/* Max Price */}
-
-      <div className="mb-5">
-
-        <label className="block mb-2 font-medium">
-          Maximum Price
-        </label>
-
-        <input
-          type="number"
-          value={maxPrice}
-          onChange={(e) => {
-            setMaxPrice(e.target.value);
-            setPage(1);
-          }}
-          className="w-full border rounded-lg p-2"
-          placeholder="10000"
-        />
-
-      </div>
+      {/* Clear */}
 
       <button
         onClick={clearFilters}
-        className="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700"
+        disabled={activeFilters === 0}
+        className={`w-full rounded-xl py-3 font-semibold transition-all duration-300 ${
+          activeFilters
+            ? "bg-red-600 text-white hover:bg-red-700 hover:shadow-lg"
+            : "bg-gray-200 text-gray-500 cursor-not-allowed"
+        }`}
       >
         Clear Filters
       </button>

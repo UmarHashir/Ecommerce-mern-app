@@ -16,14 +16,19 @@ const OrderDetails = () => {
   }, []);
 
   const fetchOrder = async () => {
-    try {
-      const { data } = await getOrderById(id);
+  try {
+    setLoading(true);
 
-      setOrder(data.order);
-    } catch (error) {
-      console.error(error);
-    }
-  };
+    const { data } =
+      await getOrderById(id);
+
+    setOrder(data.order);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const downloadInvoiceHandler =
   async () => {
@@ -67,19 +72,38 @@ const OrderDetails = () => {
     }
   };
 
-  if (!order) {
-    return (
-      <div className="container mx-auto py-10">
-        Loading...
-      </div>
-    );
-  }
+if (loading) {
+  return (
+    <div className="max-w-7xl mx-auto px-6 py-16 text-center">
+      Loading Order...
+    </div>
+  );
+}
 
   return (
-  <div className="container mx-auto py-10">
-    <h1 className="text-3xl font-bold mb-8">
-      Order #{order._id.slice(-8)}
+  <div className="max-w-7xl mx-auto px-6 py-10">
+    <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-10">
+
+  <div>
+
+    <h1 className="text-4xl font-bold">
+      Order Details
     </h1>
+
+    <p className="text-gray-500 mt-2">
+      Placed on{" "}
+      {new Date(
+        order.createdAt
+      ).toLocaleDateString()}
+    </p>
+
+  </div>
+
+  <span className="mt-5 lg:mt-0 bg-gray-100 px-5 py-2 rounded-full font-semibold">
+    #{order._id.slice(-8)}
+  </span>
+
+</div>
 
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -131,12 +155,12 @@ const OrderDetails = () => {
             {order.orderItems.map((item) => (
               <div
                 key={item._id}
-                className="flex items-center gap-4 border-b pb-4"
+                className="flex items-center gap-5 rounded-xl border p-4 hover:shadow-md transition"
               >
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-20 h-20 object-cover rounded-lg"
+                  className="w-24 h-24 object-cover rounded-xl border"
                 />
 
                 <div className="flex-1">
@@ -145,8 +169,12 @@ const OrderDetails = () => {
                   </h3>
 
                   <p className="text-gray-500">
-                    Quantity: {item.quantity}
-                  </p>
+Qty : {item.quantity}
+</p>
+
+<p className="font-medium text-blue-600 mt-1">
+${item.price.toFixed(2)} each
+</p>
                 </div>
 
                 <div className="font-bold">
@@ -164,7 +192,7 @@ const OrderDetails = () => {
       </div>
 
       {/* Right Side */}
-      <div className="border rounded-xl p-6 shadow-sm h-fit">
+      <div className="border rounded-2xl p-6 shadow-sm h-fit sticky top-24">
 
         <h2 className="text-xl font-semibold mb-6">
           Order Summary
@@ -216,13 +244,13 @@ const OrderDetails = () => {
           <div className="flex justify-between">
             <span>Payment</span>
 
-            <span
-              className={`font-semibold ${
-                order.isPaid
-                  ? "text-green-600"
-                  : "text-red-600"
-              }`}
-            >
+           <span
+className={`px-3 py-1 rounded-full text-sm font-semibold ${
+order.isPaid
+? "bg-green-100 text-green-700"
+: "bg-red-100 text-red-700"
+}`}
+>
               {order.isPaid
                 ? "Paid"
                 : "Unpaid"}
@@ -232,20 +260,26 @@ const OrderDetails = () => {
           <div className="flex justify-between">
             <span>Status</span>
 
-            <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
+            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+order.orderStatus === "Delivered"
+? "bg-green-100 text-green-700"
+: order.orderStatus === "Shipped"
+? "bg-blue-100 text-blue-700"
+: order.orderStatus === "Processing"
+? "bg-yellow-100 text-yellow-700"
+: "bg-red-100 text-red-700"
+}`}>
               {order.orderStatus}
             </span>
           </div>
 
         </div>
-        {order.isPaid && (
-  <button
-    onClick={downloadInvoiceHandler}
-    className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
-  >
-    Download Invoice
-  </button>
-)}
+        <button
+  onClick={downloadInvoiceHandler}
+  className="w-full mt-8 bg-blue-600 hover:bg-blue-700 transition-all duration-300 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 shadow hover:shadow-lg"
+>
+  📄 Download Invoice
+</button>
 
       </div>
 

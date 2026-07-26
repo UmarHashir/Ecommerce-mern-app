@@ -76,11 +76,44 @@ export const createProduct = asyncHandler(async (req, res) => {
 });
 export const getProducts = asyncHandler(async (req, res) => {
 
-  const resultPerPage = 3;
+  const resultPerPage =
+Number(req.query.limit) || 12;
 
-  const totalProducts = await Product.countDocuments({
-    isActive: true,
-  });
+const page = Number(req.query.page) || 1;
+
+  const filter = {
+  isActive: true,
+};
+
+if (req.query.keyword) {
+  filter.name = {
+    $regex: req.query.keyword,
+    $options: "i",
+  };
+}
+
+if (req.query.category) {
+  filter.category = req.query.category;
+}
+
+if (req.query.brand) {
+  filter.brand = req.query.brand;
+}
+
+if (req.query.minPrice || req.query.maxPrice) {
+  filter.price = {};
+
+  if (req.query.minPrice) {
+    filter.price.$gte = Number(req.query.minPrice);
+  }
+
+  if (req.query.maxPrice) {
+    filter.price.$lte = Number(req.query.maxPrice);
+  }
+}
+
+const totalProducts =
+  await Product.countDocuments(filter);
 
   const apiFeatures = new ApiFeatures(
     Product.find({ isActive: true }).populate("category"),
@@ -95,11 +128,14 @@ export const getProducts = asyncHandler(async (req, res) => {
 
   const products = await apiFeatures.query;
 
+  console.log("Products Returned:", products.length);
+console.log("Total Products:", totalProducts);
+
   res.json({
   success: true,
   totalProducts,
   resultPerPage,
-  currentPage: Number(req.query.page) || 1,
+  currentPage: page,
   totalPages: Math.ceil(
     totalProducts / resultPerPage
   ),

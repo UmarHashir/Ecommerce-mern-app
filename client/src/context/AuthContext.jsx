@@ -39,9 +39,8 @@ const isAuthenticated = !!user;
   return data;
 };
 
-  const logout = async () => {
+  const logout = () => {
   localStorage.removeItem("token");
-
   setUser(null);
 };
 

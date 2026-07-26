@@ -76,7 +76,7 @@ const removeCouponHandler = () => {
 
   if (cartItems.length === 0) {
     return (
-      <div className="container mx-auto py-20 text-center">
+      <div className="max-w-7xl mx-auto px-6 py-10">
         <h1 className="text-3xl font-bold">
           Your Cart is Empty
         </h1>
@@ -91,9 +91,25 @@ const removeCouponHandler = () => {
   return (
     <div className="container mx-auto py-10">
 
-      <h1 className="text-3xl font-bold mb-8">
-        Shopping Cart
-      </h1>
+      <div className="flex justify-between items-center mb-10">
+
+  <div>
+
+    <h1 className="text-4xl font-extrabold">
+
+      Shopping Cart
+
+    </h1>
+
+    <p className="text-gray-500 mt-2">
+
+      {cartItems.length} item(s) in your cart
+
+    </p>
+
+  </div>
+
+</div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -104,24 +120,42 @@ const removeCouponHandler = () => {
 
       <div
         key={item._id}
-        className="flex items-center gap-6 border rounded-lg p-4"
+        className="flex gap-6 bg-white rounded-3xl border border-gray-200 p-6 shadow-sm hover:shadow-xl transition duration-300"
       >
 
         <img
           src={item.images[0]?.url}
           alt={item.name}
-          className="w-28 h-28 object-cover rounded-lg"
+          className="w-36 h-36 object-cover rounded-2xl bg-gray-100 p-2"
         />
 
         <div className="flex-1">
 
-          <h2 className="text-xl font-semibold">
+          <h2 className="text-2xl font-bold">
             {item.name}
           </h2>
 
           <p className="text-gray-500">
             {item.brand}
           </p>
+
+          {item.stock > 0 ? (
+
+<span className="inline-block mt-2 bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+
+✓ In Stock
+
+</span>
+
+) : (
+
+<span className="inline-block mt-2 bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">
+
+Out of Stock
+
+</span>
+
+)}
 
           <p className="font-bold mt-2">
             $
@@ -134,7 +168,7 @@ const removeCouponHandler = () => {
 
             <button
               onClick={() => decreaseQuantity(item._id)}
-              className="w-8 h-8 rounded bg-gray-200"
+             className="w-10 h-10 rounded-full bg-gray-100 hover:bg-blue-600 hover:text-white transition"
             >
               -
             </button>
@@ -142,21 +176,32 @@ const removeCouponHandler = () => {
             <span className="font-semibold">
               {item.quantity}
             </span>
+            
 
             <button
               onClick={() => increaseQuantity(item._id)}
-              className="w-8 h-8 rounded bg-gray-200"
+             className="w-10 h-10 rounded-full bg-gray-100 hover:bg-blue-600 hover:text-white transition"
             >
               +
             </button>
+            
 
           </div>
 
+          <p className="mt-3 text-lg font-semibold text-blue-600">
+  Total: $
+  {(
+    (item.discountPrice > 0
+      ? item.discountPrice
+      : item.price) * item.quantity
+  ).toFixed(2)}
+</p>
+
           <button
             onClick={() => removeFromCart(item._id)}
-            className="mt-4 text-red-600 hover:underline"
+            className="mt-5 text-red-600 font-medium hover:text-red-700"
           >
-            Remove
+            🗑 Remove
           </button>
 
         </div>
@@ -171,7 +216,7 @@ const removeCouponHandler = () => {
 
   {/* Order Summary */}
 
-  <div className="border rounded-lg p-6 h-fit shadow-sm">
+  <div className="sticky top-24 bg-white rounded-3xl border border-gray-200 p-8 shadow-lg h-fit">
 
     <h2 className="text-2xl font-bold mb-6">
       Order Summary
@@ -213,7 +258,7 @@ const removeCouponHandler = () => {
   }
   placeholder="Coupon Code"
   disabled={!!appliedCoupon}
-  className="w-full border rounded-lg p-3 mt-6"
+  className="w-full rounded-xl border-2 border-gray-200 p-4 mt-6 focus:border-blue-500 outline-none"
 />
 
     <button
@@ -223,11 +268,7 @@ const removeCouponHandler = () => {
       ? removeCouponHandler
       : applyCouponHandler
   }
-  className={`w-full mt-4 py-3 rounded-lg text-white ${
-    appliedCoupon
-      ? "bg-red-600 hover:bg-red-700"
-      : "bg-gray-800 hover:bg-black"
-  }`}
+  className="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold text-lg transition"
 >
   {appliedCoupon
     ? "Remove Coupon"
@@ -260,6 +301,27 @@ const removeCouponHandler = () => {
   Proceed to Checkout
 </button>
 
+<div className="mt-8 space-y-3 text-gray-600">
+
+<div>
+
+🔒 Secure Checkout
+
+</div>
+
+<div>
+
+🚚 Free Delivery Available
+
+</div>
+
+<div>
+
+↩ 7-Day Return Policy
+
+</div>
+
+</div>
   </div>
 
 </div>

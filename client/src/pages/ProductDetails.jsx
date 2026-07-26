@@ -54,7 +54,7 @@ const buyNowHandler = () => {
 
   return (
   <div className="container mx-auto px-4 py-10">
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+    <div className="grid lg:grid-cols-2 gap-16 items-start">
 
       {/* Left Side */}
       {/* Left Side */}
@@ -70,7 +70,7 @@ const buyNowHandler = () => {
   <img
     src={selectedImage}
     alt={product.name}
-    className="w-full aspect-square object-contain rounded-xl border bg-white"
+    className="w-full aspect-square object-contain rounded-3xl bg-gray-50 p-8 border hover:scale-105 transition duration-500"
   />
 
   {/* Thumbnails */}
@@ -84,11 +84,11 @@ const buyNowHandler = () => {
         src={image.url}
         alt={product.name}
         onClick={() => setSelectedImage(image.url)}
-        className={`w-20 h-20 object-cover rounded-lg cursor-pointer border-2 ${
-          selectedImage === image.url
-            ? "border-blue-600"
-            : "border-gray-300"
-        }`}
+        className={`w-24 h-24 object-cover rounded-2xl cursor-pointer border-2 transition-all duration-300 hover:scale-105 ${
+  selectedImage === image.url
+    ? "border-blue-600 shadow-lg"
+    : "border-gray-200"
+}`}
       />
 
     ))}
@@ -98,9 +98,9 @@ const buyNowHandler = () => {
 </div>
 
       {/* Right Side */}
-<div>
+<div className="lg:sticky lg:top-24">
 
-  <h1 className="text-4xl font-bold">
+  <h1 className="text-5xl font-extrabold leading-tight">
   {product.name}
 </h1>
 
@@ -124,7 +124,7 @@ const buyNowHandler = () => {
 
   <div className="flex items-center gap-3 mt-6">
 
-    <h2 className="text-3xl font-bold text-green-600">
+    <h2 className="text-5xl font-extrabold text-blue-600">
       $
       {product.discountPrice > 0
         ? product.discountPrice
@@ -148,9 +148,9 @@ const buyNowHandler = () => {
       Stock:
     </span>{" "}
     {product.stock > 0 ? (
-      <span className="text-green-600">
-        In Stock
-      </span>
+      <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold">
+✓ In Stock
+</span>
     ) : (
       <span className="text-red-600">
         Out of Stock
@@ -160,7 +160,7 @@ const buyNowHandler = () => {
 
   {/* Quantity */}
 
-  <div className="flex items-center gap-4 mt-8">
+  <div className="flex items-center gap-4 mt-8 ">
 
     <button
       onClick={decreaseQty}
@@ -169,7 +169,7 @@ const buyNowHandler = () => {
       -
     </button>
 
-    <span className="text-xl font-bold">
+    <span className="text-xl font-bold ">
       {quantity}
     </span>
 
@@ -192,17 +192,28 @@ const buyNowHandler = () => {
   onClick={() => addToCart(product, quantity)}
   className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700"
 >
-  Add to Cart
+  🛒 Add to Cart
 </button>
 
    <button
   onClick={buyNowHandler}
   className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700"
 >
-  Buy Now
+  
+⚡ Buy Now
 </button>
 
   </div>
+
+  <div className="mt-8 space-y-3 text-gray-600">
+
+🚚 Free Shipping
+
+🔒 Secure Checkout
+
+↩ 7-Day Easy Returns
+
+</div>
 
 </div>
 

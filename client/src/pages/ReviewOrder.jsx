@@ -82,35 +82,54 @@ navigate("/payment", {
 };
 
   return (
-    <div className="container mx-auto py-10">
+    <div className="max-w-7xl mx-auto px-6 py-10">
 
-      <h1 className="text-3xl font-bold mb-8">
-        Review Your Order
-      </h1>
+      <div className="mb-10">
 
-      {/* Shipping Info */}
+  <h1 className="text-4xl font-extrabold">
+    Review Your Order
+  </h1>
 
-      <div className="border rounded-lg p-5 mb-8">
+  <p className="text-gray-500 mt-2">
+    Please review your order details before proceeding to payment.
+  </p>
+
+</div>
+
+<div className="grid lg:grid-cols-3 gap-8">
+
+<div className="lg:col-span-2 space-y-8">
+  {/* Shipping Info */}
+
+      <div className="bg-white rounded-3xl border border-gray-200 shadow-lg p-8">
 
         <h2 className="text-xl font-semibold mb-4">
-          Shipping Address
+          📍 Shipping Information
         </h2>
 
-        <p>{shippingInfo.fullName}</p>
+        <p className="font-semibold text-lg">
+  {shippingInfo.fullName}
+</p>
 
-        <p>{shippingInfo.phone}</p>
+<p className="text-gray-600 mt-2">
+  {shippingInfo.phone}
+</p>
 
-        <p>{shippingInfo.address}</p>
+<p className="text-gray-600">
+  {shippingInfo.address}
+</p>
 
-        <p>
-          {shippingInfo.city}, {shippingInfo.state}
-        </p>
+<p className="text-gray-600">
+  {shippingInfo.city}, {shippingInfo.state}
+</p>
 
-        <p>
-          {shippingInfo.postalCode}
-        </p>
+<p className="text-gray-600">
+  {shippingInfo.postalCode}
+</p>
 
-        <p>{shippingInfo.country}</p>
+<p className="text-gray-600">
+  {shippingInfo.country}
+</p>
 
       </div>
 
@@ -124,27 +143,60 @@ navigate("/payment", {
 
         {cartItems.map((item) => (
           <div
-            key={item._id}
-            className="flex justify-between py-2"
-          >
-            <span>
-              {item.name} × {item.quantity}
-            </span>
+  key={item._id}
+  className="flex items-center justify-between border-b py-4"
+>
 
-            <span>
-              $
-              {(item.discountPrice > 0
-                ? item.discountPrice
-                : item.price) * item.quantity}
-            </span>
-          </div>
-        ))}
+<div className="flex items-center gap-4">
+
+<img
+src={item.images[0]?.url}
+alt={item.name}
+className="w-20 h-20 rounded-xl object-cover bg-gray-100"
+/>
+
+<div>
+
+<h3 className="font-semibold">
+
+{item.name}
+
+</h3>
+
+<p className="text-gray-500">
+
+Qty: {item.quantity}
+
+</p>
+
+</div>
+
+</div>
+
+<p className="font-bold text-blue-600">
+
+$
+
+{(
+(item.discountPrice > 0
+? item.discountPrice
+: item.price)
+*
+item.quantity
+).toFixed(2)}
+
+</p>
+
+</div>        ))}
 
       </div>
+</div>
+
+      
 
       {/* Order Summary */}
 
-      <div className="border rounded-lg p-5">
+      <div className="sticky top-24 bg-white rounded-3xl border border-gray-200 shadow-lg p-8 h-fit">
 
         <div className="flex justify-between mb-3">
           <span>Subtotal</span>
@@ -158,6 +210,22 @@ navigate("/payment", {
           </span>
         </div>
 
+        {appliedCoupon && (
+
+<div className="flex justify-between mb-3">
+
+<span>Coupon</span>
+
+<span className="text-green-600">
+
+{appliedCoupon.code}
+
+</span>
+
+</div>
+
+)}
+
         {discount > 0 && (
   <div className="flex justify-between mb-3 text-green-600">
     <span>Discount</span>
@@ -168,7 +236,7 @@ navigate("/payment", {
   </div>
 )}
 
-        <div className="flex justify-between text-xl font-bold">
+        <div className="flex justify-between text-2xl font-extrabold border-t pt-5 mt-5">
           <span>Total</span>
           <span>${total.toFixed(2)}</span>
         </div>
@@ -176,17 +244,39 @@ navigate("/payment", {
         <button
   onClick={placeOrderHandler}
   disabled={loading}
-  className={`w-full mt-6 py-3 rounded-lg text-white ${
-    loading
-      ? "bg-gray-400 cursor-not-allowed"
-      : "bg-green-600 hover:bg-green-700"
-  }`}
+  className={`w-full mt-8 py-4 rounded-xl text-lg font-bold transition ${
+loading
+? "bg-gray-400 cursor-not-allowed"
+: "bg-blue-600 hover:bg-blue-700 text-white"
+}`}
 >
   {loading ? "Placing Order..." : "Place Order"}
 </button>
 
-      </div>
+<div className="mt-8 space-y-3 text-gray-600">
 
+<div>
+
+🔒 Secure Payment with Stripe
+
+</div>
+
+<div>
+
+🚚 Fast Delivery
+
+</div>
+
+<div>
+
+↩ Easy Returns
+
+</div>
+
+</div>
+
+      </div>
+</div>
     </div>
   );
 };

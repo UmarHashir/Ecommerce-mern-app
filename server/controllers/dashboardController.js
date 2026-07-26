@@ -144,6 +144,13 @@ const monthlyAnalytics =
     value: item.count,
   }));
 
+  const currentMonthRevenue =
+  monthlyRevenue.find(
+    (item) =>
+      item._id.year === now.getFullYear() &&
+      item._id.month === now.getMonth() + 1
+  );
+
   const topSellingProducts =
   await Product.find()
     .sort({ sold: -1 })
@@ -166,7 +173,7 @@ const monthlyAnalytics =
     revenue[0]?.totalRevenue || 0,
 
   monthlyRevenue:
-    monthlyRevenue[0]?.revenue || 0,
+    currentMonthRevenue[0]?.revenue || 0,
 
   monthlyOrders,
 

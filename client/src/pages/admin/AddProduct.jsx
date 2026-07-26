@@ -91,22 +91,32 @@ const submitHandler = async (e) => {
   }
 };
   return (
-    <AdminLayout>
-      <h1 className="text-3xl font-bold mb-8">
+  <AdminLayout>
+
+    <div className="mb-8">
+
+      <h1 className="text-4xl font-extrabold text-gray-900">
         Add Product
       </h1>
 
-      <ProductForm
-  formData={formData}
-  handleChange={handleChange}
-  categories={categories}
-  imagePreviews={imagePreviews}
-  uploadImagesHandler={uploadImagesHandler}
-  submitHandler={submitHandler}
-  buttonText="Save Product"
-/>
-    </AdminLayout>
-  );
+      <p className="text-gray-500 mt-2">
+        Create a new product and publish it to your store.
+      </p>
+
+    </div>
+
+    <ProductForm
+      formData={formData}
+      handleChange={handleChange}
+      categories={categories}
+      imagePreviews={imagePreviews}
+      uploadImagesHandler={uploadImagesHandler}
+      submitHandler={submitHandler}
+      buttonText="Create Product"
+    />
+
+  </AdminLayout>
+);
 };
 
 export default AddProduct;
