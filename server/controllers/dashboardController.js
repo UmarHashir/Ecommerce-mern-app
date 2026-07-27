@@ -173,7 +173,7 @@ const monthlyAnalytics =
     revenue[0]?.totalRevenue || 0,
 
   monthlyRevenue:
-    currentMonthRevenue[0]?.revenue || 0,
+    currentMonthRevenue?.revenue || 0,
 
   monthlyOrders,
 
