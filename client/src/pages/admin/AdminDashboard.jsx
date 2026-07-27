@@ -230,39 +230,40 @@ order.orderStatus==="Delivered"
     </div>
 
   </div>
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-white rounded-xl shadow p-4 sm:p-6">
 
-    <h2 className="bg-white rounded-3xl border border-gray-100 shadow-md p-6 text-xl font-bold mb-5 text-gray-800">
-      Low Stock Products
-    </h2>
+  <h2 className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 shadow-md p-4 sm:p-6 text-lg sm:text-xl font-bold mb-5 text-gray-800">
+    Low Stock Products
+  </h2>
 
-    <div className="space-y-4">
+  <div className="space-y-4">
 
-      {lowStockProducts.length === 0 ? (
-        <p className="text-gray-500">
-          No low stock products.
-        </p>
-      ) : (
-        lowStockProducts.map((product) => (
-          <div
-            key={product._id}
-           className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl p-4 hover:bg-red-50 transition"
-          >
-            <span className="font-medium break-words">
+    {lowStockProducts.length === 0 ? (
+      <p className="text-gray-500">
+        No low stock products.
+      </p>
+    ) : (
+      lowStockProducts.map((product) => (
+        <div
+          key={product._id}
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl p-4 hover:bg-red-50 transition"
+        >
+          <div className="flex-1 min-w-0">
+            <p className="font-medium break-words">
               {product.name}
-            </span>
-
-            <span className="self-start sm:self-auto bg-red-50 text-red-700 font-semibold px-3 py-1 rounded-full">
-              {product.stock} left
-            </span>
-
+            </p>
           </div>
-        ))
-      )}
 
-    </div>
+          <span className="w-fit bg-red-50 text-red-700 font-semibold px-3 py-1 rounded-full whitespace-nowrap">
+            {product.stock} left
+          </span>
+        </div>
+      ))
+    )}
 
   </div>
+
+</div>
 
 </div>
 

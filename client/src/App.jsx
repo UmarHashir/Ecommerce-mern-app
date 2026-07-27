@@ -35,11 +35,13 @@ import EditProfile from "./pages/EditProfile";
 import AdminCategories from "./pages/admin/AdminCategories";
 import AddCategory from "./pages/admin/AddCategory";
 import EditCategory from "./pages/admin/EditCategory";
+import MobileBackButton from "./components/common/MobileBackButton";
 function App() {
 
   return (
     <>
     <Toaster position="top-right"/>
+    <MobileBackButton/>
     <Routes>
       {/* Public Layout */}
       <Route element={<MainLayout />}>
