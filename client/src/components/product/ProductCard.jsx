@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import WishlistButton from "./WishlistButton";
+import { formatPrice } from "../../utils/formatPrice";
 
 const ProductCard = ({ product }) => {
   const displayPrice =
@@ -43,19 +44,36 @@ const ProductCard = ({ product }) => {
           {/* Price */}
           <div className="mt-3 flex items-center gap-2">
             <span className="text-2xl font-extrabold text-blue-600">
-              ${displayPrice}
+              {formatPrice(displayPrice)}
             </span>
 
             {product.discountPrice > 0 && (
               <>
                 <span className="line-through text-gray-400">
-                  ${product.price}
+                  {formatPrice(product.price)}
                 </span>
 
                 <span className="bg-red-500 text-white text-xs px-2 py-1 rounded">
                   -{discount}%
                 </span>
               </>
+            )}
+          </div>
+
+          {/* Rating */}
+          <div className="mt-2 text-sm">
+            {product.numReviews > 0 ? (
+              <span className="text-yellow-500">
+                {"★".repeat(Math.round(product.rating))}
+                <span className="text-gray-400">
+                  {"★".repeat(5 - Math.round(product.rating))}
+                </span>{" "}
+                <span className="text-gray-500">
+                  ({product.numReviews})
+                </span>
+              </span>
+            ) : (
+              <span className="text-gray-400">No reviews yet</span>
             )}
           </div>
 

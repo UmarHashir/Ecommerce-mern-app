@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { formatPrice } from "../utils/formatPrice";
 import { useParams } from "react-router-dom";
 import { getProduct } from "../services/productService";
 import { useCart } from "../context/CartContext";
@@ -15,24 +16,24 @@ const [loading, setLoading] = useState(true);
 const [quantity, setQuantity] = useState(1);
 const [selectedImage, setSelectedImage] = useState("");
 
-  useEffect(() => {
-    fetchProduct();
-  }, [id]);
-
-  const fetchProduct = async () => {
+  const fetchProduct = useCallback(async () => {
     try {
       const { data } = await getProduct(id);
       setProduct(data.product);
 
-if (data.product.images.length > 0) {
-  setSelectedImage(data.product.images[0].url);
-}
+      if (data.product.images.length > 0) {
+        setSelectedImage(data.product.images[0].url);
+      }
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchProduct();
+  }, [fetchProduct]);
 
   const increaseQty = () => {
   if (quantity < product.stock) {
@@ -110,13 +111,23 @@ const buyNowHandler = () => {
 
   {/* Rating */}
   <div className="flex items-center gap-2 mt-3">
-    <span className="text-yellow-500 text-xl">
-      ⭐⭐⭐⭐⭐
-    </span>
+    {product.numReviews > 0 ? (
+      <>
+        <span className="text-yellow-500 text-xl">
+          {"★".repeat(Math.round(product.rating))}
+          <span className="text-gray-300">
+            {"★".repeat(5 - Math.round(product.rating))}
+          </span>
+        </span>
 
-    <span>
-      ({product.numReviews || 0} Reviews)
-    </span>
+        <span>
+          {Number(product.rating).toFixed(1)} ({product.numReviews}{" "}
+          {product.numReviews === 1 ? "Review" : "Reviews"})
+        </span>
+      </>
+    ) : (
+      <span className="text-gray-500">No reviews yet</span>
+    )}
   </div>
 
 
@@ -125,15 +136,16 @@ const buyNowHandler = () => {
   <div className="flex items-center gap-3 mt-6">
 
     <h2 className="text-5xl font-extrabold text-blue-600">
-      $
-      {product.discountPrice > 0
-        ? product.discountPrice
-        : product.price}
+      {formatPrice(
+        product.discountPrice > 0
+          ? product.discountPrice
+          : product.price
+      )}
     </h2>
 
     {product.discountPrice > 0 && (
       <span className="line-through text-gray-400 text-xl">
-        ${product.price}
+        {formatPrice(product.price)}
       </span>
     )}
 
