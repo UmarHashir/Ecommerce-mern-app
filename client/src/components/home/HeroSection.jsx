@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getProducts } from "../../services/productService";
 import { motion } from "framer-motion";
 import {
   FaArrowRight,
@@ -8,6 +10,13 @@ import {
 } from "react-icons/fa";
 
 const HeroSection = () => {
+  const [productCount, setProductCount] = useState(null);
+
+  useEffect(() => {
+    getProducts({ limit: 1 })
+      .then((data) => setProductCount(data.totalProducts))
+      .catch(() => setProductCount(null));
+  }, []);
   return (
     <section className="bg-gradient-to-br from-blue-50 via-white to-slate-100">
 
@@ -27,7 +36,7 @@ const HeroSection = () => {
 
               <FaShoppingBag />
 
-              Trusted by Thousands
+              Quality Products, Honest Prices
 
             </span>
 
@@ -76,11 +85,11 @@ const HeroSection = () => {
               <div>
 
                 <h2 className="text-3xl font-bold">
-                  10K+
+                  {productCount ?? "—"}
                 </h2>
 
                 <p className="text-gray-500">
-                  Happy Customers
+                  Products in Catalog
                 </p>
 
               </div>
@@ -88,11 +97,11 @@ const HeroSection = () => {
               <div>
 
                 <h2 className="text-3xl font-bold">
-                  500+
+                  Secure
                 </h2>
 
                 <p className="text-gray-500">
-                  Products
+                  Stripe Checkout
                 </p>
 
               </div>
@@ -100,11 +109,11 @@ const HeroSection = () => {
               <div>
 
                 <h2 className="text-3xl font-bold">
-                  24/7
+                  Fast
                 </h2>
 
                 <p className="text-gray-500">
-                  Support
+                  Delivery in Pakistan
                 </p>
 
               </div>

@@ -52,12 +52,14 @@ function App() {
         <Route path="/product/:id" element={<ProductDetails />} />
 
         <Route path="/cart" element={<Cart />} />
+
+        {/* Auth Pages (inside main layout for consistent header/footer) */}
+        <Route path="/login" element={<Login />} />
+
+        <Route path="/register" element={<Register />} />
+
+        <Route path="/wishlist" element={<Wishlist />} />
       </Route>
-
-      {/* Auth Pages */}
-      <Route path="/login" element={<Login />} />
-
-      <Route path="/register" element={<Register />} />
 
       {/* Protected Pages (We'll protect these in upcoming modules) */}
       <Route path="/profile" element={<Profile />} />
@@ -226,10 +228,6 @@ function App() {
   element={<OrderDetails />}
 />
 
-<Route
-  path="/wishlist"
-  element={<Wishlist />}
-/>
 <Route path="/unauthorized" element={<Unauthorized />} />
 
 <Route path="/server-error" element={<ServerError />} />

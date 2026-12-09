@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-hot-toast";
 import {
   FaStar,
@@ -23,12 +25,34 @@ const ProductReviews = ({
   const [loading, setLoading] =
     useState(false);
 
+  const { user, isAuthenticated } = useAuth();
+
+  const alreadyReviewed =
+    isAuthenticated &&
+    product.reviews.some(
+      (review) =>
+        review.user?.toString() ===
+        user?._id?.toString()
+    );
+
   const submitHandler = async (e) => {
     e.preventDefault();
+
+    if (!isAuthenticated) {
+      return toast.error(
+        "Please log in to write a review."
+      );
+    }
 
     if (!comment.trim()) {
       return toast.error(
         "Please write your review."
+      );
+    }
+
+    if (!rating || rating < 1) {
+      return toast.error(
+        "Please select a star rating."
       );
     }
 
@@ -97,6 +121,46 @@ const ProductReviews = ({
       </div>
 
       {/* Review Form */}
+
+      {!isAuthenticated ? (
+
+        <div className="bg-white border border-gray-200 rounded-3xl shadow-sm p-8 mb-10 text-center">
+
+          <h3 className="text-xl font-semibold mb-3">
+            Write a Review
+          </h3>
+
+          <p className="text-gray-500 mb-6">
+            Log in to write a review and share
+            your experience with this product.
+          </p>
+
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-7 py-3 rounded-xl font-semibold transition shadow-md hover:shadow-lg"
+          >
+            Log in to write a review
+          </Link>
+
+        </div>
+
+      ) : alreadyReviewed ? (
+
+        <div className="bg-blue-50 border border-blue-200 rounded-3xl p-8 mb-10 text-center">
+
+          <h3 className="text-xl font-semibold mb-2">
+            Thanks for your review
+          </h3>
+
+          <p className="text-gray-600">
+            You have already reviewed this
+            product. You can edit or delete your
+            review below.
+          </p>
+
+        </div>
+
+      ) : (
 
       <div className="bg-white border border-gray-200 rounded-3xl shadow-sm p-8 mb-10">
 
@@ -187,6 +251,8 @@ const ProductReviews = ({
         </form>
 
       </div>
+
+      )}
 
       {/* Reviews */}
 
