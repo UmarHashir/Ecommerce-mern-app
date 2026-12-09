@@ -14,21 +14,28 @@ import User from "../models/User.js";
 import orderConfirmationTemplate
 from "../templates/orderConfirmation.js";
 export const createOrder = asyncHandler(async (req, res) => {
-  const {
-    orderItems,
-    shippingInfo,
-    itemsPrice,
-    shippingPrice,
-    coupon,
-  } = req.body;
+  const { orderItems, shippingInfo, coupon, paymentIntentId } = req.body;
 
-  // Check stock
+  if (!orderItems || orderItems.length === 0) {
+    res.status(400);
+    throw new Error("No order items");
+  }
+
+  if (!paymentIntentId) {
+    res.status(400);
+    throw new Error("Payment is required");
+  }
+
+  // Build order items from database prices (never trust client prices)
+  const dbOrderItems = [];
+  let itemsPrice = 0;
+
   for (const item of orderItems) {
     const product = await Product.findById(item.product);
 
     if (!product) {
       res.status(404);
-      throw new Error(`Product not found`);
+      throw new Error("Product not found");
     }
 
     if (product.stock < item.quantity) {
@@ -37,72 +44,104 @@ export const createOrder = asyncHandler(async (req, res) => {
         `${product.name} has only ${product.stock} item(s) left in stock`
       );
     }
+
+    const price =
+      product.discountPrice > 0
+        ? product.discountPrice
+        : product.price;
+
+    itemsPrice += price * item.quantity;
+
+    dbOrderItems.push({
+      product: product._id,
+      name: product.name,
+      image: product.images[0]?.url || "",
+      price,
+      quantity: item.quantity,
+    });
   }
 
-  
+  itemsPrice = Math.round(itemsPrice * 100) / 100;
+
+  // Shipping rule matches the storefront: free over $100, otherwise $10
+  const shippingPrice = itemsPrice > 100 ? 0 : 10;
 
   let appliedCoupon = null;
-let discountAmount = 0;
+  let discountAmount = 0;
 
-//validate coupon
-if (coupon?.code) {
-  appliedCoupon = await Coupon.findOne({
-    code: coupon.code.toUpperCase(),
+  if (coupon?.code) {
+    appliedCoupon = await Coupon.findOne({
+      code: coupon.code.toUpperCase(),
+    });
+
+    if (!appliedCoupon) {
+      res.status(400);
+      throw new Error("Invalid coupon");
+    }
+
+    if (!appliedCoupon.isActive) {
+      res.status(400);
+      throw new Error("Coupon is inactive");
+    }
+
+    if (appliedCoupon.expiresAt < new Date()) {
+      res.status(400);
+      throw new Error("Coupon has expired");
+    }
+
+    if (appliedCoupon.usedCount >= appliedCoupon.usageLimit) {
+      res.status(400);
+      throw new Error("Coupon usage limit reached");
+    }
+
+    if (itemsPrice < appliedCoupon.minimumOrder) {
+      res.status(400);
+      throw new Error(
+        `Minimum order amount is $${appliedCoupon.minimumOrder}`
+      );
+    }
+
+    discountAmount =
+      appliedCoupon.discountType === "percentage"
+        ? (itemsPrice * appliedCoupon.discountValue) / 100
+        : appliedCoupon.discountValue;
+
+    discountAmount = Math.min(discountAmount, itemsPrice);
+  }
+
+  const finalTotal = Math.max(
+    Math.round((itemsPrice + shippingPrice - discountAmount) * 100) / 100,
+    0
+  );
+
+  // Verify the Stripe payment BEFORE touching stock or creating the order
+  const paymentIntent =
+    await stripe.paymentIntents.retrieve(paymentIntentId);
+
+  if (paymentIntent.status !== "succeeded") {
+    res.status(400);
+    throw new Error("Payment verification failed");
+  }
+
+  const stripeAmount = paymentIntent.amount / 100;
+
+  if (Math.abs(stripeAmount - finalTotal) > 0.01) {
+    res.status(400);
+    throw new Error("Payment amount mismatch");
+  }
+
+  // Prevent duplicate orders for the same payment
+  const existingOrder = await Order.findOne({
+    "paymentInfo.id": paymentIntent.id,
   });
 
-  if (!appliedCoupon) {
+  if (existingOrder) {
     res.status(400);
-    throw new Error("Invalid coupon");
+    throw new Error("Order already exists for this payment.");
   }
 
-  if (!appliedCoupon.isActive) {
-    res.status(400);
-    throw new Error("Coupon is inactive");
-  }
-
-  if (appliedCoupon.expiresAt < new Date()) {
-    res.status(400);
-    throw new Error("Coupon has expired");
-  }
-
-  if (
-    appliedCoupon.usedCount >=
-    appliedCoupon.usageLimit
-  ) {
-    res.status(400);
-    throw new Error("Coupon usage limit reached");
-  }
-
-  if (
-    itemsPrice <
-    appliedCoupon.minimumOrder
-  ) {
-    res.status(400);
-    throw new Error(
-      `Minimum order amount is $${appliedCoupon.minimumOrder}`
-    );
-  }
-
-  if (
-    appliedCoupon.discountType === "percentage"
-  ) {
-    discountAmount =
-      (itemsPrice *
-        appliedCoupon.discountValue) /
-      100;
-  } else {
-    discountAmount =
-      appliedCoupon.discountValue;
-  }
-
-  discountAmount = Math.min(
-    discountAmount,
-    itemsPrice
-  );
-}
-
-// Update stock & sold count
-  for (const item of orderItems) {
+  // Payment verified: now decrement stock and record sales
+  for (const item of dbOrderItems) {
     const product = await Product.findById(item.product);
 
     product.stock -= item.quantity;
@@ -111,99 +150,35 @@ if (coupon?.code) {
     await product.save();
   }
 
-// NOW calculate total
-const finalTotal = Math.max(
-  itemsPrice +
-    shippingPrice -
-    discountAmount,
-  0
-);
-
-//Extra Validation
-const stripeAmount =
-  paymentIntent.amount / 100;
-
-if (
-  Math.abs(
-    stripeAmount - finalTotal
-  ) > 0.01
-) {
-  res.status(400);
-  throw new Error(
-    "Payment amount mismatch"
-  );
-}
-
-
-//Verify Payment
-const paymentIntent =
-  await stripe.paymentIntents.retrieve(
-    paymentIntentId
-  );
-
-if (
-  paymentIntent.status !== "succeeded"
-) {
-  res.status(400);
-  throw new Error(
-    "Payment verification failed"
-  );
-}
-
-// Prevent Duplicate Orders
-const existingOrder =
-  await Order.findOne({
-    "paymentInfo.id":
-      paymentIntent.id,
-  });
-
-if (existingOrder) {
-  res.status(400);
-  throw new Error(
-    "Order already exists for this payment."
-  );
-}
-
-  // Create order
   const order = await Order.create({
     user: req.user._id,
-    orderItems,
+    orderItems: dbOrderItems,
     shippingInfo,
     itemsPrice,
     shippingPrice,
     totalPrice: finalTotal,
     paymentInfo: {
-  id: paymentIntentId,
-  status: paymentIntent.status,
-},
-
-isPaid: true,
-
-paidAt: new Date(),
+      id: paymentIntentId,
+      status: paymentIntent.status,
+    },
+    isPaid: true,
+    paidAt: new Date(),
     coupon: appliedCoupon
-  ? {
-      code: appliedCoupon.code,
-      discountType:
-        appliedCoupon.discountType,
-      discountValue:
-        appliedCoupon.discountValue,
-      discountAmount,
-    }
-  : undefined,
+      ? {
+          code: appliedCoupon.code,
+          discountType: appliedCoupon.discountType,
+          discountValue: appliedCoupon.discountValue,
+          discountAmount,
+        }
+      : undefined,
   });
 
-  const user = req.user;
-
-await sendOrderConfirmationEmail(
-  req.user,
-  order
-);
-
   if (appliedCoupon) {
-  appliedCoupon.usedCount += 1;
+    appliedCoupon.usedCount += 1;
+    await appliedCoupon.save();
+  }
 
-  await appliedCoupon.save();
-}
+  await sendOrderConfirmationEmail(req.user, order);
 
   res.status(201).json({
     success: true,
